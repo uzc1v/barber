@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barber Kabineti — BARBERLY</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23C9A45C' rx='20' width='100' height='100'/><text x='50' y='68' font-size='50' text-anchor='middle' fill='%230B0B0D' font-family='serif' font-weight='bold'>B</text></svg>" />
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <div class="navbar__inner">
+        <a href="../index.html" class="navbar__logo">
+          <div class="navbar__logo-icon">B</div>
+          BARBER<span>LY</span>
+        </a>
+        <div class="navbar__actions">
+          <button data-logout class="btn btn-secondary btn-sm">Chiqish</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="dashboard">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar__header">
+          <strong data-user-name>Barber</strong>
+          <div class="text-muted" style="font-size:0.85rem;">Barber Dashboard</div>
+        </div>
+        <nav class="sidebar__nav">
+          <a href="#" class="sidebar__link active" data-tab="overview">📊 Overview</a>
+          <a href="#" class="sidebar__link" data-tab="bookings">📅 Buyurtmalar</a>
+          <a href="#" class="sidebar__link" data-tab="services">✂️ Xizmatlar</a>
+          <a href="#" class="sidebar__link" data-tab="profile">👤 Profil</a>
+        </nav>
+      </aside>
+      <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+      <div class="dashboard__content">
+        <div class="dashboard__header">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
+            <h1 class="dashboard__title">Barber Kabineti</h1>
+          </div>
+        </div>
+
+        <div id="tab-overview">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-card__label">Bugungi buyurtmalar</div>
+              <div class="stat-card__value" id="stat-today">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__label">Kutilmoqda</div>
+              <div class="stat-card__value" id="stat-pending">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__label">Jami daromad</div>
+              <div class="stat-card__value" id="stat-revenue">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__label">Reyting</div>
+              <div class="stat-card__value" id="stat-rating">—</div>
+            </div>
+          </div>
+          <h3 style="margin-bottom:var(--space-md);">Yangi buyurtmalar</h3>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Mijoz</th><th>Sana</th><th>Vaqt</th><th>Status</th><th>Amallar</th></tr></thead>
+              <tbody id="pending-list"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-bookings" class="hidden">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Mijoz</th><th>Telefon</th><th>Sana</th><th>Vaqt</th><th>Narx</th><th>Status</th><th></th></tr></thead>
+              <tbody id="all-bookings"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-services" class="hidden">
+          <p class="text-muted mb-2">Xizmatlaringiz (demo rejimida o'zgartirish cheklangan)</p>
+          <div class="services-list" id="my-services"></div>
+        </div>
+
+        <div id="tab-profile" class="hidden">
+          <div class="auth-card" style="max-width:520px;">
+            <h3 style="margin-bottom:var(--space-lg);">Profil</h3>
+            <div id="barber-profile-info"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/bundle.js"></script>
+  <script>
+
+
+    const user = requireAuth(['barber']);
+    if (user) {
+      const barber = getBarbers().find(b => b.userId === user.id || b.id === user.id);
+      const bookings = getBookingsForUser(barber ? barber.id : user.id, 'barber');
+      const services = getServices();
+      const lang = getLang();
+      const _n = new Date(); const today = `${_n.getFullYear()}-${String(_n.getMonth()+1).padStart(2,'0')}-${String(_n.getDate()).padStart(2,'0')}`;
+
+      document.getElementById('stat-today').textContent = bookings.filter(b => b.date === today).length;
+      document.getElementById('stat-pending').textContent = bookings.filter(b => b.status === 'pending').length;
+      const revenue = bookings.filter(b => b.status === 'completed').reduce((s, b) => s + b.price, 0);
+      document.getElementById('stat-revenue').textContent = formatPrice(revenue).replace(" so'm", '');
+      document.getElementById('stat-rating').textContent = barber?.rating?.toFixed(1) || '—';
+
+      const statusBadge = (s) => {
+        const map = { pending: 'warning', confirmed: 'success', completed: 'muted', cancelled: 'error' };
+        return `<span class="badge badge-${map[s] || 'muted'}">${s}</span>`;
+      };
+
+      function renderList(list, tbodyId) {
+        const tbody = document.getElementById(tbodyId);
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Bo\'sh</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(b => `
+          <tr>
+            <td>${b.customerName}</td>
+            ${tbodyId === 'all-bookings' ? `<td>${b.customerPhone}</td>` : ''}
+            <td>${b.date}</td>
+            <td>${b.time}</td>
+            ${tbodyId === 'all-bookings' ? `<td>${formatPrice(b.price)}</td>` : ''}
+            <td>${statusBadge(b.status)}</td>
+            <td>
+              ${b.status === 'pending' ? `
+                <button class="btn btn-primary btn-sm act-btn" data-id="${b.id}" data-status="confirmed">Tasdiqlash</button>
+                <button class="btn btn-ghost btn-sm act-btn" data-id="${b.id}" data-status="cancelled">Rad etish</button>
+              ` : b.status === 'confirmed' ? `
+                <button class="btn btn-secondary btn-sm act-btn" data-id="${b.id}" data-status="completed">Bajarildi</button>
+              ` : ''}
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      renderList(bookings.filter(b => b.status === 'pending'), 'pending-list');
+      renderList(bookings, 'all-bookings');
+
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('act-btn')) {
+          const res = updateBookingStatus(e.target.dataset.id, e.target.dataset.status, 'barber');
+          if (res.success) { toast('Yangilandi'); location.reload(); }
+          else toast(res.error, 'error');
+        }
+      });
+
+      if (barber) {
+        const mySvcs = services.filter(s => (barber.services || []).includes(s.id));
+        document.getElementById('my-services').innerHTML = mySvcs.map(s => `
+          <div class="service-item">
+            <div class="service-item__info"><h4>${s.name[lang] || s.name.en}</h4><p>${s.duration} min</p></div>
+            <div class="service-item__price">${formatPrice(s.price)}</div>
+          </div>
+        `).join('') || '<p class="text-muted">Xizmatlar yo\'q</p>';
+
+        document.getElementById('barber-profile-info').innerHTML = `
+          <p><strong>${barber.name}</strong></p>
+          <p class="text-muted">${barber.specialty || ''}</p>
+          <p>${barber.city || ''} — ${barber.address || ''}</p>
+          <p>Tajriba: ${barber.experience || 0} yil | Reyting: ${barber.rating || 0}</p>
+          <p>Status: ${barber.verified ? '✓ Tasdiqlangan' : 'Kutilmoqda'}</p>
+        `;
+      }
+
+      document.querySelectorAll('[data-tab]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          document.querySelectorAll('[data-tab]').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+          ['overview','bookings','services','profile'].forEach(tab => {
+            document.getElementById('tab-' + tab).classList.toggle('hidden', tab !== link.dataset.tab);
+          });
+          document.getElementById('sidebar').classList.remove('open');
+          document.getElementById('sidebar-overlay').classList.remove('active');
+        });
+      });
+      document.getElementById('sidebar-toggle').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebar-overlay').classList.toggle('active');
+      });
+      document.getElementById('sidebar-overlay').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebar-overlay').classList.remove('active');
+      });
+    }
+  
+  </script>
+</body>
+</html>

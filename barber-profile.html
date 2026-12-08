@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barber Profil — BARBERLY</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23C9A45C' rx='20' width='100' height='100'/><text x='50' y='68' font-size='50' text-anchor='middle' fill='%230B0B0D' font-family='serif' font-weight='bold'>B</text></svg>" />
+</head>
+<body>
+  <div class="page page-enter">
+    <header class="navbar">
+      <div class="navbar__inner">
+        <a href="index.html" class="navbar__logo">
+          <div class="navbar__logo-icon">B</div>
+          BARBER<span>LY</span>
+        </a>
+        <nav class="navbar__nav">
+          <a href="index.html" class="navbar__link" data-i18n="nav.home">Bosh sahifa</a>
+          <a href="barbers.html" class="navbar__link" data-i18n="nav.barbers">Barberlar</a>
+        </nav>
+        <div class="navbar__actions">
+          <div data-auth="guest">
+            <a href="login.html" class="btn btn-ghost btn-sm">Kirish</a>
+            <a href="register.html" class="btn btn-primary btn-sm">Ro'yxatdan o'tish</a>
+          </div>
+          <div data-auth="user" class="hidden" style="display:flex;gap:12px;">
+            <a href="dashboard.html" class="btn btn-ghost btn-sm">Kabinet</a>
+            <button data-logout class="btn btn-secondary btn-sm">Chiqish</button>
+          </div>
+        </div>
+        <button class="navbar__toggle" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="mobile-menu">
+      <nav class="mobile-menu__nav">
+        <a href="index.html" class="mobile-menu__link">Bosh sahifa</a>
+        <a href="barbers.html" class="mobile-menu__link">Barberlar</a>
+      </nav>
+    </div>
+
+    <main class="main" id="profile-content">
+      <!-- Filled by JS -->
+    </main>
+  </div>
+
+  <script src="js/bundle.js"></script>
+  <script>
+
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    const barbers = getBarbers();
+    const barber = barbers.find(b => b.id === id);
+
+    if (!barber) {
+      document.getElementById('profile-content').innerHTML = `
+        <div class="container" style="padding:var(--space-3xl);text-align:center;">
+          <h2>Barber topilmadi</h2>
+          <a href="barbers.html" class="btn btn-primary mt-2">Orqaga</a>
+        </div>`;
+    } else {
+      const services = getServices().filter(s => (barber.services || []).includes(s.id));
+      const reviews = getReviews().filter(r => r.barberId === barber.id);
+      const lang = getLang();
+      const days = { mon: 'Dush', tue: 'Sesh', wed: 'Chor', thu: 'Pay', fri: 'Jum', sat: 'Shan', sun: 'Yak' };
+
+      document.title = `${barber.name} — BARBERLY`;
+      document.getElementById('profile-content').innerHTML = `
+        <div class="profile-hero">
+          <div class="container">
+            <div class="profile-header">
+              <img class="profile-avatar" src="${barber.avatar || avatarUrl(barber, 280)}" alt="${barber.name}" />
+              <div class="profile-info">
+                <h1 class="profile-info__name">
+                  ${barber.name}
+                  ${barber.verified ? `<span class="verified-badge">✓ ${t('common.verified')}</span>` : ''}
+                </h1>
+                <p style="color:var(--accent);font-weight:500;">${barber.specialty || 'Barber'}</p>
+                <div class="profile-info__meta">
+                  <span>${starsHtml(barber.rating)} ${barber.rating} (${barber.reviewCount} ${t('common.reviews')})</span>
+                  <span>📍 ${barber.city}${barber.address ? ', ' + barber.address : ''}</span>
+                  <span>⏱ ${barber.experience} ${t('common.years')}</span>
+                </div>
+                <p class="profile-info__bio">${barber.bio || ''}</p>
+                <div class="profile-actions">
+                  <a href="booking.html?barber=${barber.id}" class="btn btn-primary btn-lg">${t('common.book')}</a>
+                  <button class="btn btn-secondary" id="fav-btn">♥ Sevimli</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="profile-content">
+          <div class="container">
+            <div class="profile-grid">
+              <div>
+                <h2 class="section-title" style="font-size:1.4rem;margin-bottom:var(--space-lg);">Xizmatlar</h2>
+                <div class="services-list">
+                  ${services.map(s => `
+                    <div class="service-item">
+                      <div class="service-item__info">
+                        <h4>${s.name[lang] || s.name.en}</h4>
+                        <p>${s.duration} daqiqa</p>
+                      </div>
+                      <div class="service-item__price">${formatPrice(s.price)}</div>
+                    </div>
+                  `).join('') || '<p class="text-muted">Xizmatlar yo\'q</p>'}
+                </div>
+
+                ${barber.portfolio?.length ? `
+                  <h2 class="section-title" style="font-size:1.4rem;margin:var(--space-2xl) 0 var(--space-lg);">Portfolio</h2>
+                  <div class="portfolio-grid">
+                    ${barber.portfolio.map(img => `
+                      <div class="portfolio-item"><img src="${img}" alt="Portfolio" loading="lazy" /></div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
+                <h2 class="section-title" style="font-size:1.4rem;margin:var(--space-2xl) 0 var(--space-lg);">Sharhlar</h2>
+                <div class="reviews-grid" style="grid-template-columns:1fr;">
+                  ${reviews.length ? reviews.map(r => `
+                    <div class="review-card">
+                      <div class="review-card__header">
+                        <img class="avatar" src="${avatarUrl({ name: r.customerName })}" alt="" />
+                        <div>
+                          <div class="review-card__name">${r.customerName}</div>
+                          <div>${starsHtml(r.rating)}</div>
+                        </div>
+                      </div>
+                      <p class="review-card__text">"${r.text}"</p>
+                    </div>
+                  `).join('') : '<p class="text-muted">Hali sharhlar yo\'q</p>'}
+                </div>
+              </div>
+              <aside>
+                <div class="schedule-card">
+                  <h3 class="schedule-card__title">Ish vaqti</h3>
+                  <div class="hours-list">
+                    ${Object.entries(barber.workingHours || {}).map(([day, h]) => `
+                      <div class="hours-item">
+                        <span>${days[day] || day}</span>
+                        <span>${h ? h.open + ' – ' + h.close : 'Dam olish'}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <a href="booking.html?barber=${barber.id}" class="btn btn-primary" style="width:100%;margin-top:var(--space-lg);">${t('common.book')}</a>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  
+  </script>
+</body>
+</html>

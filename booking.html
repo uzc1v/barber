@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buyurtma — BARBERLY</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23C9A45C' rx='20' width='100' height='100'/><text x='50' y='68' font-size='50' text-anchor='middle' fill='%230B0B0D' font-family='serif' font-weight='bold'>B</text></svg>" />
+</head>
+<body>
+  <div class="page page-enter">
+    <header class="navbar">
+      <div class="navbar__inner">
+        <a href="index.html" class="navbar__logo">
+          <div class="navbar__logo-icon">B</div>
+          BARBER<span>LY</span>
+        </a>
+        <div class="navbar__actions">
+          <a href="barbers.html" class="btn btn-ghost btn-sm">Barberlar</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="container" style="padding:var(--space-2xl) 0;">
+        <h1 class="section-title text-center" data-i18n="booking.title">Buyurtma qilish</h1>
+
+        <div class="booking-steps" id="steps-indicator">
+          <div class="booking-step active" data-step="1"><span class="booking-step__num">1</span> Xizmat</div>
+          <div class="booking-step" data-step="2"><span class="booking-step__num">2</span> Sana</div>
+          <div class="booking-step" data-step="3"><span class="booking-step__num">3</span> Vaqt</div>
+          <div class="booking-step" data-step="4"><span class="booking-step__num">4</span> Tasdiqlash</div>
+        </div>
+
+        <div class="booking-panel">
+          <div id="step-1">
+            <h3 style="margin-bottom:var(--space-lg);" data-i18n="booking.selectService">Xizmatni tanlang</h3>
+            <div id="services-list" class="services-list"></div>
+            <div style="margin-top:var(--space-xl);text-align:right;">
+              <button class="btn btn-primary" id="to-step-2" disabled data-i18n="common.next">Keyingi</button>
+            </div>
+          </div>
+
+          <div id="step-2" class="hidden">
+            <h3 style="margin-bottom:var(--space-lg);" data-i18n="booking.selectDate">Sanani tanlang</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-md);">
+              <button class="btn btn-ghost btn-sm" id="prev-month">‹</button>
+              <strong id="cal-month"></strong>
+              <button class="btn btn-ghost btn-sm" id="next-month">›</button>
+            </div>
+            <div class="calendar-grid" id="calendar"></div>
+            <div style="margin-top:var(--space-xl);display:flex;justify-content:space-between;">
+              <button class="btn btn-ghost" id="back-1" data-i18n="common.back">Orqaga</button>
+              <button class="btn btn-primary" id="to-step-3" disabled data-i18n="common.next">Keyingi</button>
+            </div>
+          </div>
+
+          <div id="step-3" class="hidden">
+            <h3 style="margin-bottom:var(--space-lg);" data-i18n="booking.selectTime">Vaqtni tanlang</h3>
+            <div class="time-slots" id="time-slots"></div>
+            <div style="margin-top:var(--space-xl);display:flex;justify-content:space-between;">
+              <button class="btn btn-ghost" id="back-2" data-i18n="common.back">Orqaga</button>
+              <button class="btn btn-primary" id="to-step-4" disabled data-i18n="common.next">Keyingi</button>
+            </div>
+          </div>
+
+          <div id="step-4" class="hidden">
+            <h3 style="margin-bottom:var(--space-lg);" data-i18n="booking.yourInfo">Ma'lumotlaringiz</h3>
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.name">Ism Familiya</label>
+              <input type="text" class="form-input" id="customer-name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.phone">Telefon</label>
+              <input type="tel" class="form-input" id="customer-phone" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Izoh (ixtiyoriy)</label>
+              <textarea class="form-input form-textarea" id="notes" rows="3"></textarea>
+            </div>
+            <div id="summary" style="background:var(--bg-secondary);padding:var(--space-lg);border-radius:var(--radius-md);margin-bottom:var(--space-lg);"></div>
+            <div style="display:flex;justify-content:space-between;">
+              <button class="btn btn-ghost" id="back-3" data-i18n="common.back">Orqaga</button>
+              <button class="btn btn-primary" id="confirm-booking" data-i18n="booking.confirm">Buyurtmani tasdiqlash</button>
+            </div>
+          </div>
+
+          <div id="step-success" class="hidden text-center">
+            <div style="font-size:3rem;margin-bottom:var(--space-md);">✅</div>
+            <h3 data-i18n="booking.success">Buyurtma muvaffaqiyatli yaratildi!</h3>
+            <p class="text-muted mt-2" id="success-details"></p>
+            <div style="margin-top:var(--space-xl);display:flex;gap:var(--space-md);justify-content:center;flex-wrap:wrap;">
+              <a href="dashboard.html" class="btn btn-primary">Kabinet</a>
+              <a href="barbers.html" class="btn btn-secondary">Barberlar</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/bundle.js"></script>
+  <script>
+
+
+    const params = new URLSearchParams(window.location.search);
+    const barberId = params.get('barber');
+    const barber = getBarbers().find(b => b.id === barberId);
+    if (!barber) {
+      window.location.href = 'barbers.html';
+    }
+
+    const state = {
+      step: 1,
+      serviceId: null,
+      date: null,
+      time: null,
+      calMonth: new Date().getMonth(),
+      calYear: new Date().getFullYear(),
+    };
+
+    const user = getCurrentUser();
+    if (user) {
+      document.getElementById('customer-name').value = user.name || '';
+      document.getElementById('customer-phone').value = user.phone || '';
+    }
+
+    // Services
+    const services = getServices().filter(s => (barber.services || []).includes(s.id));
+    const lang = getLang();
+    document.getElementById('services-list').innerHTML = services.map(s => `
+      <div class="service-item" style="cursor:pointer;" data-id="${s.id}">
+        <div class="service-item__info">
+          <h4>${s.name[lang] || s.name.en}</h4>
+          <p>${s.duration} daqiqa</p>
+        </div>
+        <div class="service-item__price">${formatPrice(s.price)}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('services-list').addEventListener('click', (e) => {
+      const item = e.target.closest('.service-item');
+      if (!item) return;
+      document.querySelectorAll('.service-item').forEach(i => i.style.borderColor = '');
+      item.style.borderColor = 'var(--accent)';
+      state.serviceId = item.dataset.id;
+      document.getElementById('to-step-2').disabled = false;
+    });
+
+    function goToStep(n) {
+      state.step = n;
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('step-' + i).classList.toggle('hidden', i !== n);
+      }
+      document.getElementById('step-success').classList.add('hidden');
+      document.querySelectorAll('.booking-step').forEach(s => {
+        const sn = Number(s.dataset.step);
+        s.classList.toggle('active', sn === n);
+        s.classList.toggle('completed', sn < n);
+      });
+    }
+
+    document.getElementById('to-step-2').addEventListener('click', () => { goToStep(2); renderCalendar(); });
+    document.getElementById('back-1').addEventListener('click', () => goToStep(1));
+    document.getElementById('to-step-3').addEventListener('click', () => { goToStep(3); renderSlots(); });
+    document.getElementById('back-2').addEventListener('click', () => goToStep(2));
+    document.getElementById('to-step-4').addEventListener('click', () => {
+      goToStep(4);
+      const svc = services.find(s => s.id === state.serviceId);
+      document.getElementById('summary').innerHTML = `
+        <strong>${barber.name}</strong><br>
+        ${svc?.name[lang] || ''} — ${formatPrice(svc?.price || 0)}<br>
+        ${state.date} • ${state.time}
+      `;
+    });
+    document.getElementById('back-3').addEventListener('click', () => goToStep(3));
+
+    // Calendar
+    function renderCalendar() {
+      const monthNames = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+      document.getElementById('cal-month').textContent = `${monthNames[state.calMonth]} ${state.calYear}`;
+      const first = new Date(state.calYear, state.calMonth, 1);
+      const last = new Date(state.calYear, state.calMonth + 1, 0);
+      const startDay = first.getDay();
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+      let html = ['Ya','Du','Se','Ch','Pa','Ju','Sh'].map(d => `<div class="calendar-day header">${d}</div>`).join('');
+      for (let i = 0; i < startDay; i++) html += '<div class="calendar-day empty"></div>';
+      for (let d = 1; d <= last.getDate(); d++) {
+        const date = new Date(state.calYear, state.calMonth, d);
+        const dateStr = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+        const disabled = date < today;
+        const selected = state.date === dateStr;
+        html += `<div class="calendar-day${disabled ? ' disabled' : ''}${selected ? ' selected' : ''}" data-date="${dateStr}">${d}</div>`;
+      }
+      document.getElementById('calendar').innerHTML = html;
+    }
+
+    document.getElementById('calendar').addEventListener('click', (e) => {
+      const day = e.target.closest('.calendar-day:not(.disabled):not(.empty):not(.header)');
+      if (!day) return;
+      state.date = day.dataset.date;
+      document.getElementById('to-step-3').disabled = false;
+      renderCalendar();
+    });
+
+    document.getElementById('prev-month').addEventListener('click', () => {
+      state.calMonth--;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      renderCalendar();
+    });
+    document.getElementById('next-month').addEventListener('click', () => {
+      state.calMonth++;
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderCalendar();
+    });
+
+    function renderSlots() {
+      const slots = getAvailableSlots(barberId, state.date);
+      document.getElementById('time-slots').innerHTML = slots.map(s => `
+        <div class="time-slot${!s.available ? ' disabled' : ''}${state.time === s.time ? ' selected' : ''}" data-time="${s.time}">${s.time}</div>
+      `).join('') || '<p class="text-muted">Bu kunda bo\'sh vaqt yo\'q</p>';
+    }
+
+    document.getElementById('time-slots').addEventListener('click', (e) => {
+      const slot = e.target.closest('.time-slot:not(.disabled)');
+      if (!slot) return;
+      state.time = slot.dataset.time;
+      document.getElementById('to-step-4').disabled = false;
+      renderSlots();
+    });
+
+    document.getElementById('confirm-booking').addEventListener('click', () => {
+      const name = document.getElementById('customer-name').value.trim();
+      const phone = document.getElementById('customer-phone').value.trim();
+      if (!name || !phone) {
+        toast('Ism va telefon kiriting', 'error');
+        return;
+      }
+      const result = createBooking({
+        barberId,
+        serviceId: state.serviceId,
+        date: state.date,
+        time: state.time,
+        customerName: name,
+        customerPhone: phone,
+        notes: document.getElementById('notes').value.trim(),
+      });
+      if (result.success) {
+        for (let i = 1; i <= 4; i++) document.getElementById('step-' + i).classList.add('hidden');
+        document.getElementById('step-success').classList.remove('hidden');
+        document.getElementById('success-details').textContent =
+          `${barber.name} • ${state.date} ${state.time}`;
+        toast(t('booking.success'));
+      } else {
+        toast(result.error, 'error');
+      }
+    });
+  
+  </script>
+</body>
+</html>

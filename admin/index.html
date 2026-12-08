@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — BARBERLY</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23C9A45C' rx='20' width='100' height='100'/><text x='50' y='68' font-size='50' text-anchor='middle' fill='%230B0B0D' font-family='serif' font-weight='bold'>B</text></svg>" />
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <div class="navbar__inner">
+        <a href="../index.html" class="navbar__logo">
+          <div class="navbar__logo-icon">B</div>
+          BARBER<span>LY</span>
+        </a>
+        <div class="navbar__actions">
+          <span class="badge badge-accent">Super Admin</span>
+          <button data-logout class="btn btn-secondary btn-sm">Chiqish</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="dashboard">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar__header">
+          <strong>Admin Panel</strong>
+        </div>
+        <nav class="sidebar__nav">
+          <a href="#" class="sidebar__link active" data-tab="overview">📊 Overview</a>
+          <a href="#" class="sidebar__link" data-tab="barbers">✂️ Barberlar</a>
+          <a href="#" class="sidebar__link" data-tab="customers">👥 Mijozlar</a>
+          <a href="#" class="sidebar__link" data-tab="bookings">📅 Buyurtmalar</a>
+          <a href="#" class="sidebar__link" data-tab="services">🏷️ Xizmatlar</a>
+          <a href="#" class="sidebar__link" data-tab="reviews">⭐ Sharhlar</a>
+          <a href="#" class="sidebar__link" data-tab="settings">⚙️ Sozlamalar</a>
+        </nav>
+      </aside>
+      <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+      <div class="dashboard__content">
+        <div class="dashboard__header">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
+            <h1 class="dashboard__title">Admin Dashboard</h1>
+          </div>
+        </div>
+
+        <div id="tab-overview">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-card__label">Barberlar</div><div class="stat-card__value" id="s-barbers">0</div></div>
+            <div class="stat-card"><div class="stat-card__label">Mijozlar</div><div class="stat-card__value" id="s-customers">0</div></div>
+            <div class="stat-card"><div class="stat-card__label">Buyurtmalar</div><div class="stat-card__value" id="s-bookings">0</div></div>
+            <div class="stat-card"><div class="stat-card__label">Kutilayotgan barberlar</div><div class="stat-card__value" id="s-pending">0</div></div>
+          </div>
+        </div>
+
+        <div id="tab-barbers" class="hidden">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Ism</th><th>Shahar</th><th>Reyting</th><th>Status</th><th>Verified</th><th>Amallar</th></tr></thead>
+              <tbody id="barbers-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-customers" class="hidden">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Ism</th><th>Email</th><th>Telefon</th><th>Ro'yxat</th></tr></thead>
+              <tbody id="customers-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-bookings" class="hidden">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Mijoz</th><th>Barber</th><th>Sana</th><th>Vaqt</th><th>Narx</th><th>Status</th></tr></thead>
+              <tbody id="bookings-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-services" class="hidden">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Nomi (UZ)</th><th>Narx</th><th>Davomiylik</th><th>Kategoriya</th></tr></thead>
+              <tbody id="services-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-reviews" class="hidden">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Mijoz</th><th>Barber</th><th>Reyting</th><th>Matn</th><th>Sana</th></tr></thead>
+              <tbody id="reviews-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-settings" class="hidden">
+          <div class="auth-card" style="max-width:480px;">
+            <h3 style="margin-bottom:var(--space-md);">Platforma sozlamalari</h3>
+            <p class="text-muted">Demo rejimida ishlayapti. Production uchun Supabase konfiguratsiyasini README da ko'ring.</p>
+            <p style="margin-top:var(--space-md);">Versiya: 1.0.0</p>
+            <button class="btn btn-secondary mt-2" id="reset-demo">Demo ma'lumotlarni qayta yuklash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/bundle.js"></script>
+  <script>
+
+
+    const user = requireAuth(['admin']);
+    if (user) {
+      const users = getUsers();
+      const barbers = getBarbers();
+      const bookings = getBookings();
+      const services = getServices();
+      const reviews = getReviews();
+
+      document.getElementById('s-barbers').textContent = barbers.length;
+      document.getElementById('s-customers').textContent = users.filter(u => u.role === 'customer').length;
+      document.getElementById('s-bookings').textContent = bookings.length;
+      document.getElementById('s-pending').textContent = barbers.filter(b => b.status === 'pending').length;
+
+      document.getElementById('barbers-table').innerHTML = barbers.map(b => `
+        <tr>
+          <td>${b.name}</td>
+          <td>${b.city || '—'}</td>
+          <td>${b.rating || '—'}</td>
+          <td><span class="badge badge-${b.status === 'active' ? 'success' : b.status === 'pending' ? 'warning' : 'error'}">${b.status}</span></td>
+          <td>${b.verified ? '✓' : '—'}</td>
+          <td>
+            ${b.status === 'pending' ? `<button class="btn btn-primary btn-sm verify-btn" data-id="${b.id}">Tasdiqlash</button>` : ''}
+            ${b.status !== 'blocked' ? `<button class="btn btn-ghost btn-sm block-btn" data-id="${b.id}">Bloklash</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('customers-table').innerHTML = users.filter(u => u.role === 'customer').map(u => `
+        <tr><td>${u.name}</td><td>${u.email}</td><td>${u.phone || '—'}</td><td>${(u.createdAt || '').slice(0,10)}</td></tr>
+      `).join('');
+
+      document.getElementById('bookings-table').innerHTML = bookings.map(b => {
+        const barber = barbers.find(x => x.id === b.barberId);
+        return `<tr>
+          <td>${b.customerName}</td><td>${barber?.name || '—'}</td>
+          <td>${b.date}</td><td>${b.time}</td><td>${formatPrice(b.price)}</td>
+          <td><span class="badge badge-muted">${b.status}</span></td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('services-table').innerHTML = services.map(s => `
+        <tr><td>${s.name.uz}</td><td>${formatPrice(s.price)}</td><td>${s.duration} min</td><td>${s.category}</td></tr>
+      `).join('');
+
+      document.getElementById('reviews-table').innerHTML = reviews.map(r => {
+        const barber = barbers.find(x => x.id === r.barberId);
+        return `<tr>
+          <td>${r.customerName}</td><td>${barber?.name || '—'}</td>
+          <td>${r.rating}</td><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;">${r.text}</td>
+          <td>${(r.createdAt || '').slice(0,10)}</td>
+        </tr>`;
+      }).join('');
+
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('verify-btn')) {
+          const list = getBarbers();
+          const idx = list.findIndex(b => b.id === e.target.dataset.id);
+          if (idx >= 0) {
+            list[idx].status = 'active';
+            list[idx].verified = true;
+            saveBarbers(list);
+            toast('Barber tasdiqlandi');
+            location.reload();
+          }
+        }
+        if (e.target.classList.contains('block-btn')) {
+          const list = getBarbers();
+          const idx = list.findIndex(b => b.id === e.target.dataset.id);
+          if (idx >= 0) {
+            list[idx].status = 'blocked';
+            saveBarbers(list);
+            toast('Bloklandi');
+            location.reload();
+          }
+        }
+      });
+
+      document.getElementById('reset-demo').addEventListener('click', () => {
+        if (!confirm('Barcha demo ma\'lumotlar qayta yuklanadi. Davom etasizmi?')) return;
+        Object.keys(localStorage).filter(k => k.startsWith('barberly_')).forEach(k => localStorage.removeItem(k));
+        toast('Qayta yuklandi. Sahifani yangilang.');
+        setTimeout(() => location.reload(), 800);
+      });
+
+      document.querySelectorAll('[data-tab]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          document.querySelectorAll('[data-tab]').forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+          ['overview','barbers','customers','bookings','services','reviews','settings'].forEach(tab => {
+            const el = document.getElementById('tab-' + tab);
+            if (el) el.classList.toggle('hidden', tab !== link.dataset.tab);
+          });
+          document.getElementById('sidebar').classList.remove('open');
+          document.getElementById('sidebar-overlay').classList.remove('active');
+        });
+      });
+      document.getElementById('sidebar-toggle').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebar-overlay').classList.toggle('active');
+      });
+      document.getElementById('sidebar-overlay').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebar-overlay').classList.remove('active');
+      });
+    }
+  
+  </script>
+</body>
+</html>

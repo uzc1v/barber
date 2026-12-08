@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ro'yxatdan o'tish — BARBERLY</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23C9A45C' rx='20' width='100' height='100'/><text x='50' y='68' font-size='50' text-anchor='middle' fill='%230B0B0D' font-family='serif' font-weight='bold'>B</text></svg>" />
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <div class="navbar__inner">
+        <a href="index.html" class="navbar__logo">
+          <div class="navbar__logo-icon">B</div>
+          BARBER<span>LY</span>
+        </a>
+        <div class="navbar__actions">
+          <a href="login.html" class="btn btn-ghost btn-sm" data-i18n="nav.login">Kirish</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="auth-page">
+        <div class="auth-card">
+          <div class="auth-card__header">
+            <h1 class="auth-card__title" data-i18n="auth.register">Ro'yxatdan o'tish</h1>
+            <p class="auth-card__subtitle">Yangi hisob yarating</p>
+          </div>
+          <form id="register-form">
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.role">Men ...</label>
+              <div class="role-selector">
+                <div class="role-option active" data-role="customer">
+                  <div class="role-option__icon">👤</div>
+                  <div class="role-option__label" data-i18n="auth.customer">Mijozman</div>
+                </div>
+                <div class="role-option" data-role="barber">
+                  <div class="role-option__icon">✂️</div>
+                  <div class="role-option__label" data-i18n="auth.barber">Barberman</div>
+                </div>
+              </div>
+              <input type="hidden" id="role" value="customer" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.name">Ism Familiya</label>
+              <input type="text" class="form-input" id="name" required placeholder="Ali Valiyev" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.email">Email</label>
+              <input type="email" class="form-input" id="email" required placeholder="email@example.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.phone">Telefon</label>
+              <input type="tel" class="form-input" id="phone" required placeholder="+998 90 123 45 67" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.password">Parol</label>
+              <input type="password" class="form-input" id="password" required minlength="6" placeholder="Kamida 6 belgi" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="auth.register">Ro'yxatdan o'tish</button>
+          </form>
+          <div class="auth-card__footer">
+            <span data-i18n="auth.hasAccount">Allaqachon hisobingiz bormi?</span>
+            <a href="login.html" data-i18n="nav.login">Kirish</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/bundle.js"></script>
+  <script>
+
+
+    const user = getCurrentUser();
+    if (user) redirectByRole(user);
+
+    // Role from URL
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('role') === 'barber') {
+      document.getElementById('role').value = 'barber';
+      document.querySelectorAll('.role-option').forEach(o => {
+        o.classList.toggle('active', o.dataset.role === 'barber');
+      });
+    }
+
+    document.querySelectorAll('.role-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.role-option').forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        document.getElementById('role').value = opt.dataset.role;
+      });
+    });
+
+    document.getElementById('register-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        password: document.getElementById('password').value,
+        role: document.getElementById('role').value,
+      };
+      const result = register(data);
+      if (result.success) {
+        toast(t('auth.registerSuccess'));
+        setTimeout(() => redirectByRole(result.user), 500);
+      } else {
+        toast(result.error, 'error');
+      }
+    });
+  
+  </script>
+</body>
+</html>

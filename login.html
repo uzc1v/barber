@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kirish — BARBERLY</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23C9A45C' rx='20' width='100' height='100'/><text x='50' y='68' font-size='50' text-anchor='middle' fill='%230B0B0D' font-family='serif' font-weight='bold'>B</text></svg>" />
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <div class="navbar__inner">
+        <a href="index.html" class="navbar__logo">
+          <div class="navbar__logo-icon">B</div>
+          BARBER<span>LY</span>
+        </a>
+        <div class="navbar__actions">
+          <a href="register.html" class="btn btn-primary btn-sm" data-i18n="nav.register">Ro'yxatdan o'tish</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="auth-page">
+        <div class="auth-card">
+          <div class="auth-card__header">
+            <h1 class="auth-card__title" data-i18n="auth.login">Kirish</h1>
+            <p class="auth-card__subtitle">BARBERLY hisobingizga kiring</p>
+          </div>
+          <form id="login-form">
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.email">Email</label>
+              <input type="email" class="form-input" id="email" required placeholder="email@example.com" autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="auth.password">Parol</label>
+              <input type="password" class="form-input" id="password" required placeholder="••••••••" autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="auth.login">Kirish</button>
+          </form>
+          <div class="auth-card__footer">
+            <span data-i18n="auth.noAccount">Hisobingiz yo'qmi?</span>
+            <a href="register.html" data-i18n="nav.register">Ro'yxatdan o'tish</a>
+          </div>
+          <div style="margin-top:var(--space-lg);padding:var(--space-md);background:var(--bg-secondary);border-radius:var(--radius-md);font-size:0.85rem;color:var(--muted);">
+            <strong>Demo hisoblar:</strong><br>
+            Admin: admin@barberly.uz / admin123<br>
+            Barber: rustam@barberly.uz / barber123<br>
+            Mijoz: ali@example.com / customer123
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/bundle.js"></script>
+  <script>
+
+
+    // Already logged in?
+    const user = getCurrentUser();
+    if (user) redirectByRole(user);
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const result = login(email, password);
+      if (result.success) {
+        toast(t('auth.loginSuccess'));
+        setTimeout(() => redirectByRole(result.user), 500);
+      } else {
+        toast(result.error, 'error');
+      }
+    });
+  
+  </script>
+</body>
+</html>

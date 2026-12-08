@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BARBERLY — Professional barber platform. Find and book the best barbers online." />
+  <title>BARBERLY — Find Your Perfect Barber</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23C9A45C' rx='20' width='100' height='100'/><text x='50' y='68' font-size='50' text-anchor='middle' fill='%230B0B0D' font-family='serif' font-weight='bold'>B</text></svg>" />
+</head>
+<body>
+  <div class="page page-enter">
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="navbar__inner">
+        <a href="index.html" class="navbar__logo">
+          <div class="navbar__logo-icon">B</div>
+          BARBER<span>LY</span>
+        </a>
+        <nav class="navbar__nav">
+          <a href="index.html" class="navbar__link active" data-i18n="nav.home">Bosh sahifa</a>
+          <a href="barbers.html" class="navbar__link" data-i18n="nav.barbers">Barberlar</a>
+          <a href="#how" class="navbar__link" data-i18n="nav.how">Qanday ishlaydi</a>
+        </nav>
+        <div class="navbar__actions">
+          <div class="navbar__lang">
+            <button class="lang-btn" type="button">
+              <span class="lang-label">UZ</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="lang-dropdown">
+              <button class="lang-option active" data-lang="uz">O'zbekcha</button>
+              <button class="lang-option" data-lang="ru">Русский</button>
+              <button class="lang-option" data-lang="en">English</button>
+            </div>
+          </div>
+          <div data-auth="guest">
+            <a href="login.html" class="btn btn-ghost btn-sm" data-i18n="nav.login">Kirish</a>
+            <a href="register.html" class="btn btn-primary btn-sm" data-i18n="nav.register">Ro'yxatdan o'tish</a>
+          </div>
+          <div data-auth="user" class="hidden" style="display:flex;align-items:center;gap:12px;">
+            <a href="dashboard.html" class="btn btn-ghost btn-sm" data-i18n="nav.dashboard">Kabinet</a>
+            <button data-logout class="btn btn-secondary btn-sm" data-i18n="nav.logout">Chiqish</button>
+          </div>
+        </div>
+        <button class="navbar__toggle" aria-label="Menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile menu -->
+    <div class="mobile-menu">
+      <nav class="mobile-menu__nav">
+        <a href="index.html" class="mobile-menu__link active" data-i18n="nav.home">Bosh sahifa</a>
+        <a href="barbers.html" class="mobile-menu__link" data-i18n="nav.barbers">Barberlar</a>
+        <a href="#how" class="mobile-menu__link" data-i18n="nav.how">Qanday ishlaydi</a>
+      </nav>
+      <div class="mobile-menu__actions">
+        <div data-auth="guest">
+          <a href="login.html" class="btn btn-secondary" style="width:100%;margin-bottom:10px;" data-i18n="nav.login">Kirish</a>
+          <a href="register.html" class="btn btn-primary" style="width:100%;" data-i18n="nav.register">Ro'yxatdan o'tish</a>
+        </div>
+        <div data-auth="user" class="hidden">
+          <a href="dashboard.html" class="btn btn-secondary" style="width:100%;margin-bottom:10px;" data-i18n="nav.dashboard">Kabinet</a>
+          <button data-logout class="btn btn-primary" style="width:100%;" data-i18n="nav.logout">Chiqish</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="main">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero__bg">
+          <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=1600&h=900&fit=crop" alt="Barber shop" />
+        </div>
+        <div class="hero__overlay"></div>
+        <div class="container">
+          <div class="hero__content">
+            <div class="hero__badge" data-i18n="hero.badge">Premium Barber Platformasi</div>
+            <h1 class="hero__title" data-i18n-html="hero.title">O'zingizga mos <span>barberni</span> toping.</h1>
+            <p class="hero__desc" data-i18n="hero.desc">Eng yaxshi professional barberlar bilan onlayn buyurtma qiling. Sifat, qulaylik va ishonch bir joyda.</p>
+            <div class="hero__actions">
+              <a href="barbers.html" class="btn btn-primary btn-lg" data-i18n="hero.explore">Barberlarni ko'rish</a>
+              <a href="register.html?role=barber" class="btn btn-secondary btn-lg" data-i18n="hero.become">Barber bo'lish</a>
+            </div>
+            <form class="hero__search" action="barbers.html" method="get">
+              <input type="search" name="q" data-i18n="hero.search" placeholder="Ism, shahar yoki xizmat qidirish..." />
+              <button type="submit" class="btn btn-primary" data-i18n="hero.searchBtn">Qidirish</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Barbers -->
+      <section class="section">
+        <div class="container">
+          <h2 class="section-title reveal" data-i18n="featured.title">Tanlangan Barberlar</h2>
+          <p class="section-subtitle reveal" data-i18n="featured.subtitle">Eng yuqori reytingli va tasdiqlangan mutaxassislar</p>
+          <div class="featured-grid" id="featured-barbers">
+            <!-- Filled by JS -->
+          </div>
+          <div class="text-center mt-3">
+            <a href="barbers.html" class="btn btn-secondary" data-i18n="hero.explore">Barberlarni ko'rish</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Popular Services -->
+      <section class="section" style="background:var(--bg-secondary);border-top:1px solid var(--border-light);border-bottom:1px solid var(--border-light);">
+        <div class="container">
+          <h2 class="section-title reveal" data-i18n="services.title">Mashhur Xizmatlar</h2>
+          <p class="section-subtitle reveal" data-i18n="services.subtitle">Eng ko'p buyurtma qilinadigan xizmatlar</p>
+          <div class="services-grid" id="popular-services">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="section" id="how">
+        <div class="container">
+          <h2 class="section-title text-center reveal" data-i18n="how.title">Qanday ishlaydi</h2>
+          <p class="section-subtitle text-center reveal" style="margin-left:auto;margin-right:auto;" data-i18n="how.subtitle">Uch oddiy qadamda professional xizmat</p>
+          <div class="steps">
+            <div class="step reveal reveal-delay-1">
+              <div class="step__icon">🔍</div>
+              <h3 class="step__title" data-i18n="how.step1">Barber tanlang</h3>
+              <p class="step__desc" data-i18n="how.step1desc">Reyting, narx va joylashuv bo'yicha eng mos barberni toping.</p>
+            </div>
+            <div class="step reveal reveal-delay-2">
+              <div class="step__icon">📅</div>
+              <h3 class="step__title" data-i18n="how.step2">Vaqt band qiling</h3>
+              <p class="step__desc" data-i18n="how.step2desc">Bo'sh vaqtlarni ko'ring va onlayn buyurtma qiling.</p>
+            </div>
+            <div class="step reveal reveal-delay-3">
+              <div class="step__icon">✨</div>
+              <h3 class="step__title" data-i18n="how.step3">Kelib oling</h3>
+              <p class="step__desc" data-i18n="how.step3desc">Belgilangan vaqtda keling va professional xizmatdan bahramand bo'ling.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats -->
+      <section class="section stats-section">
+        <div class="container">
+          <div class="stats-row">
+            <div class="stat-item reveal">
+              <div class="stat-item__value">50+</div>
+              <div class="stat-item__label" data-i18n="stats.barbers">Barberlar</div>
+            </div>
+            <div class="stat-item reveal reveal-delay-1">
+              <div class="stat-item__value">2,500+</div>
+              <div class="stat-item__label" data-i18n="stats.customers">Mijozlar</div>
+            </div>
+            <div class="stat-item reveal reveal-delay-2">
+              <div class="stat-item__value">8,000+</div>
+              <div class="stat-item__label" data-i18n="stats.bookings">Buyurtmalar</div>
+            </div>
+            <div class="stat-item reveal reveal-delay-3">
+              <div class="stat-item__value">4.9</div>
+              <div class="stat-item__label" data-i18n="stats.rating">O'rtacha reyting</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reviews -->
+      <section class="section">
+        <div class="container">
+          <h2 class="section-title reveal" data-i18n="reviews.title">Mijozlar fikrlari</h2>
+          <div class="reviews-grid" id="home-reviews">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="section">
+        <div class="container">
+          <div class="cta reveal">
+            <h2 class="cta__title" data-i18n="cta.title">Professional barbermisiz?</h2>
+            <p class="cta__desc" data-i18n="cta.desc">BARBERLY platformasiga qo'shiling va yangi mijozlarni jalb qiling.</p>
+            <a href="register.html?role=barber" class="btn btn-primary btn-lg" data-i18n="cta.btn">Hozir qo'shiling</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__grid">
+          <div class="footer__brand">
+            <div class="footer__logo">
+              <div class="navbar__logo-icon" style="width:32px;height:32px;font-size:1rem;">B</div>
+              BARBER<span>LY</span>
+            </div>
+            <p class="footer__desc" data-i18n="footer.desc">Professional barberlar platformasi. Sifatli xizmat, onlayn buyurtma va ishonch.</p>
+            <div class="footer__social">
+              <a href="#" class="social-link" aria-label="Instagram">IG</a>
+              <a href="#" class="social-link" aria-label="Telegram">TG</a>
+              <a href="#" class="social-link" aria-label="Facebook">FB</a>
+            </div>
+          </div>
+          <div>
+            <h4 class="footer__title" data-i18n="footer.company">Kompaniya</h4>
+            <div class="footer__links">
+              <a href="index.html" class="footer__link" data-i18n="nav.home">Bosh sahifa</a>
+              <a href="barbers.html" class="footer__link" data-i18n="nav.barbers">Barberlar</a>
+              <a href="register.html?role=barber" class="footer__link" data-i18n="nav.become">Barber bo'lish</a>
+            </div>
+          </div>
+          <div>
+            <h4 class="footer__title" data-i18n="footer.support">Yordam</h4>
+            <div class="footer__links">
+              <a href="#" class="footer__link">FAQ</a>
+              <a href="#" class="footer__link">Aloqa</a>
+              <a href="#" class="footer__link">Yordam markazi</a>
+            </div>
+          </div>
+          <div>
+            <h4 class="footer__title" data-i18n="footer.legal">Huquqiy</h4>
+            <div class="footer__links">
+              <a href="#" class="footer__link">Maxfiylik</a>
+              <a href="#" class="footer__link">Shartlar</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer__bottom">
+          <span>&copy; 2026 BARBERLY. <span data-i18n="footer.rights">Barcha huquqlar himoyalangan.</span></span>
+          <span>Made with precision</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/bundle.js"></script>
+  <script>
+
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Featured barbers
+      const barbers = getBarbers().filter(b => b.status === 'active' && b.verified).slice(0, 3);
+      const grid = document.getElementById('featured-barbers');
+      if (grid) {
+        grid.innerHTML = barbers.map(b => `
+          <article class="card barber-card reveal">
+            <div class="barber-card__image">
+              <img src="${b.avatar || avatarUrl(b)}" alt="${b.name}" loading="lazy" />
+              ${b.verified ? `<span class="barber-card__badge">✓ ${t('common.verified')}</span>` : ''}
+            </div>
+            <div class="barber-card__content">
+              <h3 class="barber-card__name">${b.name}</h3>
+              <p class="barber-card__specialty">${b.specialty}</p>
+              <div class="barber-card__meta">
+                <span class="barber-card__rating">${starsHtml(b.rating)} ${b.rating}</span>
+                <span>${b.experience} ${t('common.years')}</span>
+              </div>
+              <div class="barber-card__footer">
+                <span class="barber-card__price">${t('common.from')} ${formatPrice(b.priceFrom)}</span>
+                <a href="barber-profile.html?id=${b.id}" class="btn btn-primary btn-sm" data-i18n="common.viewProfile">${t('common.viewProfile')}</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      // Popular services
+      const services = getServices().filter(s => s.popular);
+      const svcGrid = document.getElementById('popular-services');
+      const lang = getLang();
+      if (svcGrid) {
+        const icons = { hair: '✂️', beard: '🧔', combo: '💫', premium: '👑', kids: '👦' };
+        svcGrid.innerHTML = services.map(s => `
+          <div class="service-card reveal">
+            <div class="service-card__icon">${icons[s.category] || '✂️'}</div>
+            <h3 class="service-card__title">${s.name[lang] || s.name.en}</h3>
+            <div class="service-card__price">${formatPrice(s.price)}</div>
+            <p class="service-card__desc">${s.duration} min</p>
+          </div>
+        `).join('');
+      }
+
+      // Reviews
+      const reviews = getReviews().slice(0, 3);
+      const revGrid = document.getElementById('home-reviews');
+      if (revGrid) {
+        revGrid.innerHTML = reviews.map(r => `
+          <div class="review-card reveal">
+            <div class="review-card__header">
+              <img class="avatar" src="${avatarUrl({ name: r.customerName })}" alt="" />
+              <div>
+                <div class="review-card__name">${r.customerName}</div>
+                <div>${starsHtml(r.rating)}</div>
+              </div>
+            </div>
+            <p class="review-card__text">"${r.text}"</p>
+          </div>
+        `).join('');
+      }
+    });
+  
+  </script>
+</body>
+</html>
